@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>من المحتال؟</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">من المحتال؟</div>
+            <div class="loading-bar"><div class="loading-progress"></div></div>
+            <div class="loading-credit">صنع من قبل Salmi Mohamed Taha</div>
+        </div>
+        <div class="particles"></div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <div id="setup-screen" class="screen">
+            <h1 class="title">من المحتال؟</h1>
+            <div class="round-counter">الجولة <span id="round-number">1</span></div>
+            <div class="card">
+                <div class="form-group">
+                    <label>عدد اللاعبين</label>
+                    <input type="number" id="player-count" min="3" max="20" value="5">
+                    <button class="btn btn-secondary" id="set-names-btn">تسمية اللاعبين</button>
+                </div>
+                <div id="names-container" class="hidden"></div>
+                <div class="form-group">
+                    <label>عدد المحتالين</label>
+                    <input type="number" id="imposter-count" min="1" max="5" value="1">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chaos-mode">
+                        <span>وضع الفوضى 🎲</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="hint-mode" checked>
+                        <span>تلميح للمحتال 💡</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>الفئة</label>
+                    <select id="category">
+                        <option value="animals">حيوانات 🦁</option>
+                        <option value="food">طعام 🍕</option>
+                        <option value="countries">بلدان 🌍</option>
+                        <option value="sports">رياضة ⚽</option>
+                        <option value="movies">أفلام 🎬</option>
+                        <option value="celebrities">مشاهير ⭐</option>
+                        <option value="anime">أنمي 🗾</option>
+                        <option value="jobs">مهن 👔</option>
+                        <option value="places">أماكن 🏢</option>
+                        <option value="arabic_food">أكلات شعبية 🥘</option>
+                        <option value="series">مسلسلات 📺</option>
+                        <option value="games">ألعاب فيديو 🎮</option>
+                        <option value="brands">ماركات 🏷️</option>
+                        <option value="youtubers">يوتيوبرز 📹</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>وقت النقاش</label>
+                    <select id="timer-duration">
+                        <option value="0">بدون وقت ⏰</option>
+                        <option value="30">30 ثانية</option>
+                        <option value="60" selected>دقيقة واحدة</option>
+                        <option value="120">دقيقتان</option>
+                        <option value="180">3 دقائق</option>
+                        <option value="300">5 دقائق</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="start-btn">ابدأ اللعبة 🚀</button>
+            </div>
+            <div class="stats-card">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-games">0</div>
+                    <div class="stat-label">إجمالي الجولات</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="crew-win-rate">0%</div>
+                    <div class="stat-label">فوز الطاقم</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="imposter-win-rate">0%</div>
+                    <div class="stat-label">فوز المحتال</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="role-screen" class="screen">
+            <h2 id="player-name-display">اللاعب</h2>
+            <div class="flip-card" id="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="card-icon">🎭</div>
+                        <button class="btn btn-secondary" id="reveal-btn">اكشف بطاقتي</button>
+                        <button class="btn btn-skip" id="skip-btn">تخطي ⏭️</button>
+                    </div>
+                    <div class="flip-card-back">
+                        <div id="role-badge"></div>
+                        <div id="role-word" class="word-display"></div>
+                        <div id="role-hint" class="hint-box"></div>
+                        <button class="btn btn-primary" id="hide-btn">إخفاء وتمرير</button>
+                    </div>
+                </div>
+            </div>
+            <div class="progress"><span id="player-progress">1</span> / <span id="total-players">5</span></div>
+        </div>
+
+        <div id="discussion-screen" class="screen">
+            <h2>مرحلة النقاش 💬</h2>
+            <div class="card">
+                <div class="timer" id="timer">01:00</div>
+                <p class="instruction">تناقشوا واكتشفوا المحتال</p>
+                <div class="players-list" id="players-list"></div>
+                <button class="btn btn-danger" id="vote-btn">الانتقال للتصويت 🗳️</button>
+            </div>
+        </div>
+
+        <div id="individual-vote-screen" class="screen">
+            <h2>تصويت <span id="voting-player-name"></span></h2>
+            <div class="card">
+                <p class="voting-info">اختر من تعتقد أنه المحتال 🤔</p>
+                <div id="individual-vote-options" class="vote-grid"></div>
+                <div class="vote-progress">صوت <span id="voted-count">0</span> / <span id="total-voters">5</span></div>
+                <button class="btn btn-primary" id="next-voter-btn" disabled>التالي ➡️</button>
+            </div>
+        </div>
+
+        <div id="vote-results-screen" class="screen">
+            <h2>نتائج التصويت 📊</h2>
+            <div class="card">
+                <div id="vote-chart" class="vote-chart"></div>
+                <button class="btn btn-primary" id="show-final-results-btn">عرض النتائج النهائية 🏆</button>
+            </div>
+        </div>
+
+        <div id="results-screen" class="screen">
+            <h2>النتائج</h2>
+            <div class="card result-card">
+                <div id="winner-text" class="winner"></div>
+                <div class="result-info">
+                    <p><strong>الكلمة السرية:</strong> <span id="secret-word"></span></p>
+                    <p><strong>المحتالون:</strong> <span id="imposters-list"></span></p>
+                    <p><strong>الأكثر تصويتاً:</strong> <span id="most-voted"></span></p>
+                </div>
+                <div class="score-board">
+                    <div class="score-item crew-score">
+                        <div class="score-icon">👥</div>
+                        <div class="score-value" id="crew-wins">0</div>
+                        <div class="score-label">فوز الطاقم</div>
+                    </div>
+                    <div class="score-item imposter-score">
+                        <div class="score-icon">😈</div>
+                        <div class="score-value" id="imposter-wins">0</div>
+                        <div class="score-label">فوز المحتال</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="play-again-btn">جولة جديدة 🔄</button>
+                <button class="btn btn-secondary" id="new-game-btn">لعبة جديدة 🆕</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
